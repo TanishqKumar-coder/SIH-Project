@@ -1,0 +1,30 @@
+from models.definitions import MODELS
+from models.config import ModelConfig
+from .base import ModelProvider
+from .ollama import OllamaProvider
+class ModelRegistry:
+    def __init__(self):
+        self.models=MODELS
+
+    def list_models(self)->list[ModelConfig]:
+        return self.models
+
+    def get_model_by_id(self,model_id:str)->ModelConfig|None:
+        for model in self.models:
+            if model.model_id==model_id:
+                return model
+        return None
+
+    def find_by_capabilities(self,capability:str)->list[ModelConfig]:
+        return[
+            model
+            for model in self.models
+            if capability in model.capabilities
+        ]
+
+    def create_provider(self,model:ModelConfig)->ModelProvider:
+        if model.provider=="ollama":
+            return OllamaProvider(model.model_id)
+        raise ValueError(
+            f"Unsupported provider: {model.provider}"
+        )
