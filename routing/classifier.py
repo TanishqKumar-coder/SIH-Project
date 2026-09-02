@@ -23,7 +23,7 @@ class IntentClassifier:
             re.IGNORECASE
         )
 
-    def classify(self, prompt:str)->str:
+    def classify(self, prompt:str)->ClassificationResult:
         if self.coding_keywords.search(prompt):
             return ClassificationResult(
                 task_type="CODE",
@@ -34,11 +34,11 @@ class IntentClassifier:
 
         return self.llm_classify(prompt)
     
-    def llm_classify(self,prompt:str)->str:
-        models=self.registry.find_by_capabilities("classification")
+    def llm_classify(self,prompt:str)->ClassificationResult:
+        models=self.registry.find_by_capabilities(["classification"])
         if not models:
             raise RuntimeError(
-                "No model available for classification"
+                "No model available for classification."
             )
         model_config=models[0]
         provider=self.registry.create_provider(model_config)
