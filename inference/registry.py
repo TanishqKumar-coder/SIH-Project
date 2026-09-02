@@ -35,3 +35,25 @@ class ModelRegistry:
             if capability in model.capabilities:
                 score+=10
         return score
+
+    def select_best_model(self,required_capabilities:list[str])->tuple[ModelConfig,int]:
+        candidates=[]
+        for model in self.models:
+            score=self.score_model(model,required_capabilities)
+            if score>0:
+                candidates.append((score,model))
+        if not candidates:
+            raise RuntimeError(
+            f"No model supports capabilities: "
+            f"{required_capabilities}"
+        )
+        candidates.sort(key=lambda item: item[0],reverse=True)
+
+        for score,model in candidates:
+            provider=self.create_provider(model)
+            if provider.is_available():
+                return model,score
+
+        raise RuntimeError(
+        "No available model found for the requested capabilities."
+    )

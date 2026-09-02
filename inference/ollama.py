@@ -4,6 +4,18 @@ class OllamaProvider(ModelProvider):
     def __init__(self,model:str):
         self.model=model
 
+
+    def is_available(self)->bool:
+        try:
+            response=ollama.list()
+            for model_info in response.models:
+                if model_info.model==self.model:
+                    return True
+            return False
+        except Exception as e:
+            print(f"Error checking model availability: {e}")
+            return False
+
     def generate(self,prompt:str)->str:
         response=ollama.generate(
             model=self.model,
