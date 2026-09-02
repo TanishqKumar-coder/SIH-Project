@@ -27,7 +27,6 @@ class ModelRouter:
             models = self.registry.find_by_capabilities(
                 capability
             )
-
             for model in models:
                 if model not in candidate_models:
                     candidate_models.append(model)
@@ -38,7 +37,13 @@ class ModelRouter:
             )
 
         # 4. For now, choose the first candidate
-        selected_model = candidate_models[0]
+        scored_models=[]
+        for model in candidate_models:
+            score=self.registry.score_model(model,capabilities)
+            scored_models.append((score,model))
+            scored_models.sort(key=lambda item: item[0], reverse=True)
+
+        best_score,selected_model=scored_models[0]
 
         # 5. Create inference provider
         provider = self.registry.create_provider(
@@ -57,5 +62,6 @@ class ModelRouter:
             "model": selected_model.name,
             "model_id": selected_model.model_id,
             "provider": selected_model.provider,
+            "score":best_score,
             "response": response,
         }

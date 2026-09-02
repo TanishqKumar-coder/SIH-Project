@@ -28,3 +28,10 @@ class ModelRegistry:
         raise ValueError(
             f"Unsupported provider: {model.provider}"
         )
+
+    def score_model(self,model:ModelConfig, required_capabilities: list[str])->int:
+        score=0
+        for capability in required_capabilities:
+            if capability in model.capabilities:
+                score+=10
+        return score

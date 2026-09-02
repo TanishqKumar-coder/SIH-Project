@@ -22,5 +22,6 @@ for prompt in test_prompts:
     print(f"Model:            {result['model']}")
     print(f"Model ID:         {result['model_id']}")
     print(f"Provider:          {result['provider']}")
+    print(f"Score:             {result['score']}")
     print("\nResponse:")
     print(result["response"])
