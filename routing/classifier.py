@@ -1,5 +1,14 @@
 import re
 from inference.registry import ModelRegistry
+from dataclasses import dataclass, field
+
+@dataclass
+class ClassificationResult:
+    task_type:str
+    capabilities: list[str]=field(default_factory=list)
+    requires_vision: bool=False
+    requires_tools: bool=False
+
 class IntentClassifier:
     def __init__(self):
         self.registry = ModelRegistry()
@@ -16,7 +25,13 @@ class IntentClassifier:
 
     def classify(self, prompt:str)->str:
         if self.coding_keywords.search(prompt):
-            return "CODE"
+            return ClassificationResult(
+                task_type="CODE",
+                capabilities=["coding","code_generation"],
+                requires_vision=False,
+                requires_tools=False,
+            )
+
         return self.llm_classify(prompt)
     
     def llm_classify(self,prompt:str)->str:
@@ -62,6 +77,17 @@ Classification:
         response=provider.generate(classification_prompt)
         decision=response.strip().upper()
         if "CODE" in decision:
-            return "CODE"
-        return "GENERAL"
+            return ClassificationResult(
+                task_type="CODE",
+                capabilities=["coding","code_generation"],
+                requires_vision=False,
+                requires_tools=False,
+            )
+
+        return ClassificationResult(
+            task_type="GENERAL",
+            capabilities=["general","summarization",],
+            requires_vision=False,
+            requires_tools=False,
+        )
 

@@ -15,6 +15,10 @@ test_prompts = [
 ]
 
 for prompt in test_prompts:
-    intent = classifier.classify(prompt)
+    result = classifier.classify(prompt)
+
     print(f"\nPrompt: {prompt}")
-    print(f"Intent: {intent}")
+    print(f"Task Type: {result.task_type}")
+    print(f"Capabilities: {result.capabilities}")
+    print(f"Requires Vision: {result.requires_vision}")
+    print(f"Requires Tools: {result.requires_tools}")

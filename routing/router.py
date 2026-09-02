@@ -2,47 +2,60 @@ from inference.registry import ModelRegistry
 from .classifier import IntentClassifier
 
 class ModelRouter:
+
     def __init__(self):
-        self.classifier=IntentClassifier()
-        self.registry=ModelRegistry()
+        self.classifier = IntentClassifier()
+        self.registry = ModelRegistry()
 
-    def route(self,prompt:str)->dict:
-        # Determin what kind of task is this
-        intent=self.classifier.classify(prompt)
+    def route(self, prompt: str) -> dict:
 
-        # Convert intent into a model capability
-        capability_map={
-            "CODE":"coding",
-            "GENERAL":"general",
-        }
-        capability=capability_map.get(intent)
+        # 1. Classify the task
+        classification = self.classifier.classify(prompt)
 
-        if capability is None:
-            raise ValueError(
-                f"No capability mapping exists for intent: {intent}"
-            )
+        # 2. Get the required capabilities
+        capabilities = classification.capabilities
 
-        # Find models that support this capability
-        models=self.registry.find_by_capabilities(capability)
-
-        if not models:
+        if not capabilities:
             raise RuntimeError(
-                f"No model available for capability: {capability}"
+                "Classifier returned no capabilities."
             )
 
-        # Select the first available model
-        seleted_model=models[0]
+        # 3. Find candidate models
+        candidate_models = []
 
-        # Create the appropriate inference provider
-        provider=self.registry.create_provider(seleted_model)
+        for capability in capabilities:
+            models = self.registry.find_by_capabilities(
+                capability
+            )
 
-        response=provider.generate(prompt)
+            for model in models:
+                if model not in candidate_models:
+                    candidate_models.append(model)
 
-        return{
-            "intent":intent,
-            "capability":capability,
-            "model":seleted_model.name,
-            "model_id":seleted_model.model_id,
-            "provider":seleted_model.provider,
-            "response":response,
+        if not candidate_models:
+            raise RuntimeError(
+                f"No model available for capabilities: {capabilities}"
+            )
+
+        # 4. For now, choose the first candidate
+        selected_model = candidate_models[0]
+
+        # 5. Create inference provider
+        provider = self.registry.create_provider(
+            selected_model
+        )
+
+        # 6. Run inference
+        response = provider.generate(prompt)
+
+        # 7. Return full routing information
+        return {
+            "task_type": classification.task_type,
+            "capabilities": classification.capabilities,
+            "requires_vision": classification.requires_vision,
+            "requires_tools": classification.requires_tools,
+            "model": selected_model.name,
+            "model_id": selected_model.model_id,
+            "provider": selected_model.provider,
+            "response": response,
         }

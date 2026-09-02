@@ -10,14 +10,17 @@ test_prompts = [
 ]
 
 for prompt in test_prompts:
-    print("\n"+"="*70)
+    print("\n" + "=" * 70)
     print(f"Prompt: {prompt}")
-    result=router.route(prompt)
 
-    print(f"Intent:      {result['intent']}")
-    print(f"Capability:  {result['capability']}")
-    print(f"Model:       {result['model']}")
-    print(f"Provider:    {result['provider']}")
-    
+    result = router.route(prompt)
+
+    print(f"Task Type:        {result['task_type']}")
+    print(f"Capabilities:     {result['capabilities']}")
+    print(f"Requires Vision:  {result['requires_vision']}")
+    print(f"Requires Tools:   {result['requires_tools']}")
+    print(f"Model:            {result['model']}")
+    print(f"Model ID:         {result['model_id']}")
+    print(f"Provider:          {result['provider']}")
     print("\nResponse:")
     print(result["response"])
